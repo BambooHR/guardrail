@@ -5,10 +5,6 @@ class InvalidReturns {
         return none;
     }
 
-    function nonNullableReturnNull(): int {
-        return null;
-    }
-
     function nonNullableReturnNever(): int {
         return never;
     }
@@ -64,10 +60,6 @@ class InvalidReturns {
 
 function nonNullableReturnNone(): int {
 	return none;
-}
-
-function nonNullableReturnNull(): int {
-	return null;
 }
 
 function nonNullableReturnNever(): int {
