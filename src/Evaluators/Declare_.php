@@ -30,7 +30,8 @@ class Declare_ implements OnEnterEvaluatorInterface
 	 */
 	private function strictTypesValue(Node $node): ?bool {
 		foreach ($node->declares as $declare) {
-			if (strval($declare->key) == "strict_types") {
+			// PHP matches declare directive names case-insensitively.
+			if (strcasecmp(strval($declare->key), "strict_types") === 0) {
 				return $declare->value instanceof Node\Scalar\LNumber && $declare->value->value === 1;
 			}
 		}

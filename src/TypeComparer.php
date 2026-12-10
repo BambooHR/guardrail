@@ -153,7 +153,7 @@ class TypeComparer
 			return true;
 		}
 
-		if ($targetName == "string" && $this->symbolTable->isDefinedClass($valueName)) {
+		if (!$strict && $targetName == "string" && $this->symbolTable->isDefinedClass($valueName)) {
 			if ($this->symbolTable->getAbstractedMethod($valueName, "__toString")) {
 				return true;
 			}
@@ -188,7 +188,7 @@ class TypeComparer
 			return false;
 		}
 
-		if (!$strict && Util::isScalarType($targetName) && (Util::isScalarType($valueName) || $valueName == "null")) {
+		if (!$strict && Util::isScalarType($targetName) && Util::isScalarType($valueName)) {
 			return true;
 		}
 		return $valueName == $targetName;

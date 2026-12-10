@@ -193,13 +193,13 @@ class SymbolTableIndexer extends NodeVisitorAbstract {
 		$defineName = $arg0->value;
 		$defineFile = $this->index->removeBasePath($this->index->getDefineFile($defineName));
 		$internal = $this->isInternalDefine($defineName);
-		if (!$internal && $defineFile === "") {
+		if (!$internal) {
+			// Record every definition so the index knows when several files define the constant.
 			$this->index->addDefine($defineName, $node, $this->filename);
-		} else {
-			if (!$this->isInsideConditionalDeclaration($node, "define")) {
-				// This is a duplicate define
-				$this->output->outputVerbose("\nDuplicate define $defineName found in " . $this->filename . " and " . $defineFile . "\n");
-			}
+		}
+		if (($internal || $defineFile !== "") && !$this->isInsideConditionalDeclaration($node, "define")) {
+			// This is a duplicate define
+			$this->output->outputVerbose("\nDuplicate define $defineName found in " . $this->filename . " and " . $defineFile . "\n");
 		}
 	}
 

@@ -88,12 +88,14 @@ abstract class SymbolTable {
 	 * Checks all parent classes and parent interfaces to see if $child is can be used in their place.
 	 *
 	 */
-	public function isParentClassOrInterface(string $potentialParent, string $child): bool {
+	public function isParentClassOrInterface(string $potentialParent, string $child, array $visited = []): bool {
 		if (strcasecmp($potentialParent, "object") == 0) {
 			// object type should only accept actual class instances, not scalars
 			return $this->isDefinedClass($child);
 		}
-		while ($child) {
+		// Visited set stops circular class or interface hierarchies in dead code from looping forever.
+		while ($child && !isset($visited[strtolower($child)])) {
+			$visited[strtolower($child)] = true;
 			if (strcasecmp($potentialParent, $child) == 0) {
 				return true;
 			}
@@ -102,7 +104,7 @@ abstract class SymbolTable {
 				return false;
 			}
 			foreach ($child->getInterfaceNames() as $interface) {
-				if ($this->isParentClassOrInterface($potentialParent, $interface)) {
+				if ($this->isParentClassOrInterface($potentialParent, $interface, $visited)) {
 					return true;
 				}
 			}
@@ -493,6 +495,15 @@ abstract class SymbolTable {
 	 * @return mixed
 	 */
 	abstract function addDefine($name, Node $define, $file);
+
+	/**
+	 * True when more than one file defines the constant, so its value depends on which file runs.
+	 *
+	 * @param string $name The constant name
+	 *
+	 * @return bool
+	 */
+	abstract public function isDefinedInMultipleFiles(string $name): bool;
 
 
 	/**
