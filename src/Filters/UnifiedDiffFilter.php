@@ -105,4 +105,12 @@ class UnifiedDiffFilter implements FilterInterface {
 	function shouldEmit($fileName, $errorName, $lineNumber) {
 		return $this->binarySearch($fileName, $lineNumber);
 	}
+
+	/**
+	 * @param string $fileName The file being tested
+	 * @return bool True when the diff changes the file.
+	 */
+	function hasFile(string $fileName): bool {
+		return isset($this->filter[$fileName]);
+	}
 }

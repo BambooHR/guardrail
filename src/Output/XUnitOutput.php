@@ -8,6 +8,8 @@ namespace BambooHR\Guardrail\Output;
  */
 
 use BambooHR\Guardrail\Config;
+use BambooHR\Guardrail\Phases\AnalyzingPhase;
+use BambooHR\Guardrail\Util;
 use N98\JUnitXml;
 use Webmozart\Glob\Glob;
 
@@ -30,6 +32,9 @@ class XUnitOutput implements OutputInterface {
 	 * @var array
 	 */
 	private $files;
+
+	/** @var array<string, true> Analyzed files to report as passing unless they end up with a failure. */
+	private array $analyzedFiles = [];
 
 	/**
 	 * @var bool
@@ -103,6 +108,54 @@ class XUnitOutput implements OutputInterface {
 	 */
 	public function incTests() {
 		//$this->suite->addTestCase();
+	}
+
+	/**
+	 * Records an analyzed file in the diff; it renders as a passing test case unless a failure is reported for it.
+	 * Without --diff nothing is recorded, so a full run never emits one passing test case per file in the codebase.
+	 *
+	 * @param string $fileName The analyzed file
+	 *
+	 * @return void
+	 */
+	public function recordAnalyzedFile(string $fileName): void {
+		$name = Util::removeInitialPath($this->config->getBasePath(), $fileName);
+		$filter = $this->config->getFilter();
+		if (!$filter || !$filter->hasFile($name)) {
+			return;
+		}
+		$this->analyzedFiles[$name] = true;
+	}
+
+	/**
+	 * Adds the passing test cases at render time, so an error reported after a file's ANALYZED message still wins.
+	 *
+	 * @return void
+	 */
+	private function addPassedTestCases(): void {
+		foreach (array_keys($this->analyzedFiles) as $name) {
+			if ($this->hasFailureTestCase($name)) {
+				continue;
+			}
+			$case = $this->getClass(AnalyzingPhase::class)->addTestCase();
+			$case->setName($name);
+			$case->setClassname(AnalyzingPhase::class);
+		}
+		$this->analyzedFiles = [];
+	}
+
+	/**
+	 * @param string $fileName Base-path-relative file name
+	 *
+	 * @return bool True when any check emitted a failure for the file.
+	 */
+	private function hasFailureTestCase(string $fileName): bool {
+		foreach ($this->files ?? [] as $casesByFile) {
+			if (isset($casesByFile[$fileName])) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function getErrorCounts() {
@@ -369,6 +422,7 @@ class XUnitOutput implements OutputInterface {
 	 * @return void
 	 */
 	public function renderResults() {
+		$this->addPassedTestCases();
 		if ($this->config->getOutputFile()) {
 			$this->doc->save($this->config->getOutputFile());
 		} else {
