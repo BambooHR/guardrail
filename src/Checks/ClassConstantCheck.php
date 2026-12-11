@@ -36,24 +36,31 @@ class ClassConstantCheck extends BaseCheck {
 	 *
 	 * @param ClassInterface $class        Instance of ClassInterface
 	 * @param string         $constantName The name of the constant
+	 * @param array          $visited      Lowercased class names already searched
 	 *
 	 * @return bool
 	 */
-	public function findConstant(ClassInterface $class, $constantName) {
+	public function findConstant(ClassInterface $class, string $constantName, array $visited = []): bool {
+		// Visited set stops circular class hierarchies in dead code from recursing forever.
+		if (isset($visited[strtolower($class->getName())])) {
+			return false;
+		}
+		$visited[strtolower($class->getName())] = true;
+
 		if ($class->hasConstant($constantName)) {
 			return true;
 		}
 
 		if ($class->getParentClassName()) {
 			$parentClass = $this->symbolTable->getAbstractedClass($class->getParentClassName());
-			if ($parentClass && $this->findConstant($parentClass, $constantName)) {
+			if ($parentClass && $this->findConstant($parentClass, $constantName, $visited)) {
 				return true;
 			}
 		}
 
 		foreach ($class->getInterfaceNames() as $interfaceName) {
 			$interface = $this->symbolTable->getAbstractedClass($interfaceName);
-			if ($interface && $this->findConstant($interface, $constantName)) {
+			if ($interface && $this->findConstant($interface, $constantName, $visited)) {
 				return true;
 			}
 		}

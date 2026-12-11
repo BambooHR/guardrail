@@ -15,7 +15,6 @@ use BambooHR\Guardrail\Evaluators\Expression\Scalar;
 use BambooHR\Guardrail\NodeVisitors\ThrowDetector;
 use BambooHR\Guardrail\NodeVisitors\VariadicCheckVisitor;
 use BambooHR\Guardrail\TypeComparer;
-use BambooHR\Guardrail\TypeParser;
 use Exception;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -61,7 +60,6 @@ class JsonSymbolTable extends SymbolTable implements PersistantSymbolTable {
 		parent::__construct($basePath);
 		$this->types = new TypeStringTable();
 		$this->fileName = $fileName;
-		$this->parser = new TypeParser(fn($typeString)=>new Node\Name\FullyQualified($typeString));
 	}
 
 	/**
@@ -164,7 +162,7 @@ class JsonSymbolTable extends SymbolTable implements PersistantSymbolTable {
 							$this->addType($name, $entryString['file'], $type, 0, $this->serializeFunction($table->unserializeFunction($entryString['data'])));
 							break;
 						case self::TYPE_DEFINE:
-							$this->addType($name, $entryString['file'], $type);
+							$this->addDefineFile($name, $entryString['file'], isset($entryString['multipleFiles']));
 							break;
 					}
 				}
@@ -504,8 +502,36 @@ class JsonSymbolTable extends SymbolTable implements PersistantSymbolTable {
 	 *
 	 * @return void
 	 */
-	public function addDefine($name, Node $define, $file) {
+	public function addDefine($name, Node $define, $file): void {
+		$this->addDefineFile($name, $file, false);
+	}
+
+	/**
+	 * The first file wins, as for other types. A different later file marks the define, and
+	 * the mark survives merging the per-process indexes.
+	 *
+	 * @param string $name            The constant name
+	 * @param string $file            The file that defines it
+	 * @param bool   $inMultipleFiles True when an index being merged already marked it
+	 *
+	 * @return void
+	 */
+	private function addDefineFile(string $name, string $file, bool $inMultipleFiles): void {
+		$key = strtolower($name);
+		$existingFile = $this->index[self::TYPE_DEFINE][$key]['file'] ?? null;
 		$this->addType($name, $file, self::TYPE_DEFINE);
+		if ($inMultipleFiles || ($existingFile !== null && $existingFile !== $file)) {
+			$this->index[self::TYPE_DEFINE][$key]['multipleFiles'] = true;
+		}
+	}
+
+	/**
+	 * @param string $name The constant name
+	 *
+	 * @return bool
+	 */
+	public function isDefinedInMultipleFiles(string $name): bool {
+		return isset($this->index[self::TYPE_DEFINE][strtolower($name)]['multipleFiles']);
 	}
 
 	/**

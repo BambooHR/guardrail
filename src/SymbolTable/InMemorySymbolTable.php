@@ -45,6 +45,9 @@ class InMemorySymbolTable extends SymbolTable {
 	 */
 	private $defines = [];
 
+	/** @var array<string, true> Lowercased names of constants defined in more than one file */
+	private array $definesInMultipleFiles = [];
+
 	/**
 	 * addFunction
 	 *
@@ -106,8 +109,22 @@ class InMemorySymbolTable extends SymbolTable {
 	 *
 	 * @return void
 	 */
-	public function addDefine($name, Node $define, $file) {
-		$this->defines[strtolower($name)] = $this->basePath . '/' . $file;
+	public function addDefine($name, Node $define, $file): void {
+		$key = strtolower($name);
+		$path = $this->basePath . '/' . $file;
+		if (isset($this->defines[$key]) && $this->defines[$key] !== $path) {
+			$this->definesInMultipleFiles[$key] = true;
+		}
+		$this->defines[$key] = $path;
+	}
+
+	/**
+	 * @param string $name The constant name
+	 *
+	 * @return bool
+	 */
+	public function isDefinedInMultipleFiles(string $name): bool {
+		return isset($this->definesInMultipleFiles[strtolower($name)]);
 	}
 
 	/**
@@ -115,10 +132,10 @@ class InMemorySymbolTable extends SymbolTable {
 	 *
 	 * @param string $name The name
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function getDefineFile($name) {
-		return isset($this->defines[strtolower($name)]) ? $this->defines[strtolower($name)] : null;
+		return isset($this->defines[strtolower($name)]) ? $this->defines[strtolower($name)] : "";
 	}
 
 	/**

@@ -272,9 +272,9 @@ class ServiceMethodDocumentationCheck extends BaseCheck {
 			'params' => [],
 			'return' => null,
 		];
-		if (preg_match_all('/@param\s+([^\s$]+(?:\s*[\|&]\s*[^\s$]+)*)?\s*(\$[^\s]+)?/', $docComment, $paramMatches, PREG_SET_ORDER)) {
+		if (preg_match_all('/@param\s+([^\s$]+(?:\s*[\|&]\s*[^\s$]+)*)?\s*(\$[^\s]+)?/', $docComment ?? '', $paramMatches, PREG_SET_ORDER)) {
 			foreach ($paramMatches as $paramMatch) {
-				$variableName = ltrim($paramMatch[2] ?? null, '$');
+				$variableName = ltrim($paramMatch[2] ?? '', '$');
 				$result['params'][$variableName] = [
 					'type' => $this->extractDocGetVariableType($paramMatch[1] ?? null),
 					'variable' => $variableName,
@@ -282,7 +282,7 @@ class ServiceMethodDocumentationCheck extends BaseCheck {
 			}
 		}
 
-		if (preg_match('/@return\s+([^\s$]+(?:\s*\|\s*[^\s$]+|&[^\s$]+)*)/', $docComment, $returnMatch)) {
+		if (preg_match('/@return\s+([^\s$]+(?:\s*\|\s*[^\s$]+|&[^\s$]+)*)/', $docComment ?? '', $returnMatch)) {
 			$result['return'] = $this->extractDocGetVariableType($returnMatch[1] ?? null);
 		}
 

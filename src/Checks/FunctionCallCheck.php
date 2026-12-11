@@ -182,7 +182,7 @@ class FunctionCallCheck extends CallCheck {
 		if ($name == "preg_match" || $name == "preg_match_all" || $name == "preg_replace" || $name == "preg_filter" || $name == "preg_replace_callback" || $name == "preg_filter") {
 			if (count($node->args) > 0) {
 				$arg = $node->args[0]->value;
-				if ($arg instanceof Node\Scalar\String_ && @preg_match($arg->value, null) === false) {
+				if ($arg instanceof Node\Scalar\String_ && @preg_match($arg->value, "") === false) {
 					$this->emitError($fileName, $node, ErrorConstants::TYPE_INCORRECT_REGEX, "Regular expression syntax error in \"" . $arg->value . "\"");
 				}
 			}
