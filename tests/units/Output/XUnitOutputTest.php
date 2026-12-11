@@ -71,48 +71,81 @@ class XUnitOutputTest extends TestCase {
 		self::assertEquals($countsBefore, $countsAfter, 'incTests should not change counts');
 	}
 
-	public function testEmitPassedFileAddsPassingTestCase() : void {
-		$output = new XUnitOutput(new TestConfig('', [], ['basePath' => '/base/']));
+	public function testRecordAnalyzedFileAddsPassingTestCaseForDiffFile() : void {
+		$output = $this->makeDiffOutput([], ['app/Clean.php']);
 
-		$output->emitPassedFile('/base/app/Clean.php');
+		$output->recordAnalyzedFile('/base/app/Clean.php');
 
 		self::assertSame(['app/Clean.php' => 0], $this->renderTestCases($output));
 		self::assertSame(0, $output->getErrorCount());
 	}
 
-	public function testEmitPassedFileSkipsFileWithFailures() : void {
-		$output = new XUnitOutput(new TestConfig('', ['Test.Error'], ['basePath' => '/base/']));
+	public function testRecordAnalyzedFileWithoutDiffAddsNothing() : void {
+		$output = new XUnitOutput(new TestConfig('', [], ['basePath' => '/base/']));
+
+		$output->recordAnalyzedFile('/base/app/Clean.php');
+
+		self::assertSame([], $this->renderTestCases($output));
+	}
+
+	public function testRecordAnalyzedFileSkipsFilesOutsideTheDiff() : void {
+		$output = $this->makeDiffOutput([], ['app/Changed.php']);
+
+		$output->recordAnalyzedFile('/base/app/Changed.php');
+		$output->recordAnalyzedFile('/base/app/Untouched.php');
+
+		self::assertSame(['app/Changed.php' => 0], $this->renderTestCases($output));
+	}
+
+	public function testRecordAnalyzedFileMatchesFileListPathsWithoutBasePath() : void {
+		$output = $this->makeDiffOutput([], ['app/Listed.php']);
+
+		$output->recordAnalyzedFile('app/Listed.php');
+
+		self::assertSame(['app/Listed.php' => 0], $this->renderTestCases($output));
+	}
+
+	public function testRecordAnalyzedFileSkipsFileWithFailures() : void {
+		$output = $this->makeDiffOutput(['Test.Error'], ['app/Broken.php']);
 
 		$output->emitError('SomeCheck', 'app/Broken.php', 3, 'Test.Error', 'bad');
-		$output->emitPassedFile('/base/app/Broken.php');
+		$output->recordAnalyzedFile('/base/app/Broken.php');
 
 		self::assertSame(['app/Broken.php' => 1], $this->renderTestCases($output));
 	}
 
-	public function testEmitPassedFileYieldsToErrorReportedLater() : void {
-		$output = new XUnitOutput(new TestConfig('', ['Test.Error'], ['basePath' => '/base/']));
+	public function testRecordAnalyzedFileYieldsToErrorReportedLater() : void {
+		$output = $this->makeDiffOutput(['Test.Error'], ['app/Late.php']);
 
-		$output->emitPassedFile('/base/app/Late.php');
+		$output->recordAnalyzedFile('/base/app/Late.php');
 		$output->emitError('SomeCheck', 'app/Late.php', 3, 'Test.Error', 'bad');
 
 		self::assertSame(['app/Late.php' => 1], $this->renderTestCases($output));
 	}
 
-	public function testEmitPassedFileWithDiffFilterOnlyAddsChangedFiles() : void {
-		$config = new class('', [], ['basePath' => '/base/']) extends TestConfig {
+	public function testRecordAnalyzedFilePassesFileWhoseErrorsAreNotEmitted() : void {
+		$output = $this->makeDiffOutput(['Other.Error'], ['app/Quiet.php']);
+
+		$output->emitError('SomeCheck', 'app/Quiet.php', 3, 'Test.Error', 'not in the emit list');
+		$output->recordAnalyzedFile('/base/app/Quiet.php');
+
+		self::assertSame(['app/Quiet.php' => 0], $this->renderTestCases($output));
+	}
+
+	/**
+	 * @param string[] $emit      Error names to emit
+	 * @param string[] $diffFiles Base-path-relative files the diff changes
+	 */
+	private function makeDiffOutput(array $emit, array $diffFiles) : XUnitOutput {
+		$config = new class('', $emit, ['basePath' => '/base/']) extends TestConfig {
 			public ?UnifiedDiffFilter $testFilter = null;
 
-			public function getFilter() {
+			public function getFilter() : ?UnifiedDiffFilter {
 				return $this->testFilter;
 			}
 		};
-		$config->testFilter = new UnifiedDiffFilter(['app/Changed.php' => [[1, 5]]]);
-		$output = new XUnitOutput($config);
-
-		$output->emitPassedFile('/base/app/Changed.php');
-		$output->emitPassedFile('/base/app/Untouched.php');
-
-		self::assertSame(['app/Changed.php' => 0], $this->renderTestCases($output));
+		$config->testFilter = new UnifiedDiffFilter(array_fill_keys($diffFiles, [[1, 5]]));
+		return new XUnitOutput($config);
 	}
 
 	/**

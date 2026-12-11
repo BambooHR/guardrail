@@ -102,12 +102,10 @@ class AnalyzingParentProcess extends ProcessManager {
 				);
 				break;
 			case 'ANALYZED':
-				$size = $params[0] ?? "0";
-				// Rejoin the rest: the message is split on spaces and file names may contain them.
-				$analyzedFileName = implode(" ", array_slice($params, 1));
+				list($size,$analyzedFileName) = $params;
 				$this->bytes += intval($size);
 				$this->analyzedCount++;
-				$this->output->emitPassedFile($analyzedFileName);
+				$this->output->recordAnalyzedFile($analyzedFileName);
 				$this->displayStatusUpdate($analyzedFileName);
 				if ($this->fileNumber < count($this->toProcess)) {
 					Socket::writeComplete($socket, "ANALYZE " . $this->toProcess[$this->fileNumber] . "\n");

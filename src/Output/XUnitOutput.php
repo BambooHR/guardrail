@@ -34,7 +34,7 @@ class XUnitOutput implements OutputInterface {
 	private $files;
 
 	/** @var array<string, true> Analyzed files to report as passing unless they end up with a failure. */
-	private array $passedFiles = [];
+	private array $analyzedFiles = [];
 
 	/**
 	 * @var bool
@@ -111,20 +111,20 @@ class XUnitOutput implements OutputInterface {
 	}
 
 	/**
-	 * Records a clean analyzed file as a passing test case, so XUnit consumers see a real total.
-	 * With a diff filter, only files in the diff are recorded.
+	 * Records an analyzed file in the diff; it renders as a passing test case unless a failure is reported for it.
+	 * Without --diff nothing is recorded, so a full run never emits one passing test case per file in the codebase.
 	 *
 	 * @param string $fileName The analyzed file
 	 *
 	 * @return void
 	 */
-	public function emitPassedFile(string $fileName): void {
+	public function recordAnalyzedFile(string $fileName): void {
 		$name = Util::removeInitialPath($this->config->getBasePath(), $fileName);
 		$filter = $this->config->getFilter();
-		if ($filter && !$filter->hasFile($name)) {
+		if (!$filter || !$filter->hasFile($name)) {
 			return;
 		}
-		$this->passedFiles[$name] = true;
+		$this->analyzedFiles[$name] = true;
 	}
 
 	/**
@@ -133,7 +133,7 @@ class XUnitOutput implements OutputInterface {
 	 * @return void
 	 */
 	private function addPassedTestCases(): void {
-		foreach (array_keys($this->passedFiles) as $name) {
+		foreach (array_keys($this->analyzedFiles) as $name) {
 			if ($this->hasFailureTestCase($name)) {
 				continue;
 			}
@@ -141,7 +141,7 @@ class XUnitOutput implements OutputInterface {
 			$case->setName($name);
 			$case->setClassname(AnalyzingPhase::class);
 		}
-		$this->passedFiles = [];
+		$this->analyzedFiles = [];
 	}
 
 	/**
