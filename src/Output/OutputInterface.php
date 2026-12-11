@@ -63,6 +63,15 @@ interface OutputInterface {
 	function incTests();
 
 	/**
+	 * emitPassedFile
+	 *
+	 * @param string $fileName The analyzed file
+	 *
+	 * @return void
+	 */
+	function emitPassedFile(string $fileName): void;
+
+	/**
 	 * getErrorCount
 	 *
 	 * @return mixed
