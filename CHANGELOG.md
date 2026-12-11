@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.3](https://github.com/BambooHR/guardrail/compare/v0.10.2...v0.10.3) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* Fix test deprications & support `strict_types` ([ecbe583](https://github.com/BambooHR/guardrail/commit/ecbe583bf9222d305d9c38f10ff12a8b782e67f2))
+
 ## [0.10.2](https://github.com/BambooHR/guardrail/compare/v0.10.1...v0.10.2) (2026-08-13)
 
 
