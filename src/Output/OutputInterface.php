@@ -63,6 +63,17 @@ interface OutputInterface {
 	function incTests();
 
 	/**
+	 * recordAnalyzedFile
+	 *
+	 * Called by the analyzing parent process once per analyzed file.
+	 *
+	 * @param string $fileName The analyzed file
+	 *
+	 * @return void
+	 */
+	function recordAnalyzedFile(string $fileName): void;
+
+	/**
 	 * getErrorCount
 	 *
 	 * @return mixed

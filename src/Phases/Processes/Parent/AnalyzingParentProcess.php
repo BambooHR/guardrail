@@ -105,6 +105,7 @@ class AnalyzingParentProcess extends ProcessManager {
 				list($size,$analyzedFileName) = $params;
 				$this->bytes += intval($size);
 				$this->analyzedCount++;
+				$this->output->recordAnalyzedFile($analyzedFileName);
 				$this->displayStatusUpdate($analyzedFileName);
 				if ($this->fileNumber < count($this->toProcess)) {
 					Socket::writeComplete($socket, "ANALYZE " . $this->toProcess[$this->fileNumber] . "\n");

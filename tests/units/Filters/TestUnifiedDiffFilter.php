@@ -230,4 +230,16 @@ class TestUnifiedDiffFilter extends TestCase {
         $this->assertFalse($diffFilter->shouldEmit('src/Example.php', 'ERROR_TYPE', 25));
         $this->assertFalse($diffFilter->shouldEmit('src/OtherFile.php', 'ERROR_TYPE', 10));
     }
+
+    /**
+     * Test hasFile reports only files present in the diff
+     *
+     * @return void
+     */
+    public function testHasFile() {
+        $diffFilter = new UnifiedDiffFilter(['src/Example.php' => [[10, 10]]]);
+
+        $this->assertTrue($diffFilter->hasFile('src/Example.php'));
+        $this->assertFalse($diffFilter->hasFile('src/OtherFile.php'));
+    }
 }

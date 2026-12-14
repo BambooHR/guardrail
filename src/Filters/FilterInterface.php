@@ -15,4 +15,10 @@ interface FilterInterface {
 	 * @return bool
 	 */
 	function shouldEmit($fileName, $errorName, $lineNumber);
+
+	/**
+	 * @param string $fileName The file being tested
+	 * @return bool True when the filter covers any line of the file.
+	 */
+	function hasFile(string $fileName): bool;
 }
