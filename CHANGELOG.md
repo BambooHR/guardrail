@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.11.0](https://github.com/BambooHR/guardrail/compare/v0.10.2...v0.11.0) (2026-12-17)
+
+
+### Features
+
+* [GRAPH-4793] Report clean files in the diff as passing XUnit test cases ([89a206d](https://github.com/BambooHR/guardrail/commit/89a206d258a898058b6d7b4ad736d3534d8d46a6))
+
+
+### Bug Fixes
+
+* print PHP errors before exiting and fail CI on PHP warnings, notices and deprecations ([af1adba](https://github.com/BambooHR/guardrail/commit/af1adbacec5158f400d9bd1ebc9403a1a703a07a))
+* report every PHP error type in strict mode and print errors before exiting ([f0d9981](https://github.com/BambooHR/guardrail/commit/f0d9981b0d687322eb4f2818e683728ce5525e51))
+
+
+### Miscellaneous Chores
+
+* [GRAPH-4919] Install PHP with setup-php pinned to a minor version ([1a92de1](https://github.com/BambooHR/guardrail/commit/1a92de162dec303caf1e15e0b1a31d988194008a))
+* Fix test deprications & support `strict_types` ([ecbe583](https://github.com/BambooHR/guardrail/commit/ecbe583bf9222d305d9c38f10ff12a8b782e67f2))
+
 ## [0.10.2](https://github.com/BambooHR/guardrail/compare/v0.10.1...v0.10.2) (2026-08-13)
 
 
