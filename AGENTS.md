@@ -58,6 +58,10 @@ make analyze  # Guardrail analyzes its own source
 Run `make test` before calling a change done. CI (`.github/workflows/ci.yaml`) runs the same steps
 on PHP 8.3, the minimum supported version, so do not use syntax or functions newer than 8.3.
 
+Every PHP and PHPUnit warning, notice and deprecation fails the build. PHPUnit fails on them
+(`tests/phpunit.xml`), and `make index` / `make analyze` fail if PHP writes anything to stderr. Fix
+the cause; do not lower `error_reporting`, suppress with `@`, or add a baseline.
+
 ## Code layout
 
 - `src/Checks/`: one class per check, each extending `BaseCheck` and reporting with

@@ -23,7 +23,7 @@ jobs:
         run: vendor/bin/phpcs --standard=./.phpcs.xml src/
 
       - name: Static Index
-        run: php src/bin/guardrail.php -i -j self.json
+        run: make index
 
       - name: Static Analyze
-        run: php src/bin/guardrail.php -a -j self.json
+        run: make analyze

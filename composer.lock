@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7d5af10f3ed80aadd81a592083997502",
+    "content-hash": "530b8e3f67c8438af4aa7f260a18e1fe",
     "packages": [
         {
             "name": "n98/junit-xml",
@@ -1900,5 +1900,5 @@
         "ext-sockets": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

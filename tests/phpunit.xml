@@ -6,13 +6,23 @@
          processIsolation="false"
          stopOnFailure="false"
          displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerNotices="true"
          displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnTestsThatTriggerErrors="true"
          displayDetailsOnPhpunitDeprecations="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
          failOnWarning="true"
+         failOnPhpunitDeprecation="true"
+         failOnPhpunitWarning="true"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
          cacheDirectory=".phpunit.cache"
          backupStaticProperties="false"
 >
+  <php>
+    <!-- CI's php.ini hides E_DEPRECATED; report everything so failOn* sees it. -->
+    <ini name="error_reporting" value="-1"/>
+  </php>
   <source>
     <include>
       <directory suffix=".php">../src</directory>
