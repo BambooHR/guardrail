@@ -18,6 +18,13 @@ use BambooHR\Guardrail\Exceptions\InvalidConfigException;
  */
 class CommandLineRunner {
 	public const ERROR_MASK = E_WARNING | E_ERROR | E_USER_ERROR | E_USER_WARNING;
+
+	/**
+	 * Environment variable that turns on strict error reporting. When it is set to "1", every PHP warning, notice
+	 * and deprecation is reported on stderr. Used by `make index` / `make analyze` so Guardrail's own CI fails
+	 * on them, without changing behavior for users running the phar on newer PHP versions.
+	 */
+	public const STRICT_ERRORS_ENV = 'GUARDRAIL_STRICT_ERRORS';
 	/**
 	 * usage
 	 *
@@ -71,7 +78,8 @@ where: -p #/#                               = Define the number of partitions an
 
 		set_time_limit(0);
 		date_default_timezone_set("UTC");
-		error_reporting(self::ERROR_MASK);
+		$strict = getenv(self::STRICT_ERRORS_ENV) === '1';
+		error_reporting($strict ? E_ALL : self::ERROR_MASK);
 
 		set_exception_handler(function (\Throwable $exception) {
 			echo "Uncaught exception : " . $exception->getMessage() . "\n";
@@ -79,7 +87,7 @@ where: -p #/#                               = Define the number of partitions an
 			exit(1);
 		});
 
-		set_error_handler([__CLASS__, 'handleErrors'], self::ERROR_MASK);
+		set_error_handler([__CLASS__, 'handleErrors'], $strict ? E_ALL : self::ERROR_MASK);
 
 		if (!extension_loaded("pcntl")) {
 			echo "Guardrail requires the pcntl extension, which is not loaded.\n";
@@ -134,25 +142,39 @@ where: -p #/#                               = Define the number of partitions an
 	}
 
 	/**
-	 * @return void
+	 * Reports the error on stderr. Errors in ERROR_MASK end the run with exit code 1; anything else (only
+	 * reported in strict mode) is printed and the run continues, so that every issue is listed at once.
+	 *
 	 * @param int    $errno
 	 * @param string $errstr
 	 * @param string $errfile
 	 * @param int    $errline
+	 * @return bool
 	 */
-	public static function handleErrors(int $errno, string $errstr, string $errfile, int $errline): void {
-		// Get the current error reporting level
-		$currentErrorReporting = error_reporting();
-
-		// The @ operator in PHP 8+ sets error_reporting to a specific value
-		// OR it might set it to 0 depending on context
-		$suppressedErrorReporting = E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR | E_PARSE;
-
-		// Check for both possible suppressed states
-		if ($currentErrorReporting === 0 || $currentErrorReporting === $suppressedErrorReporting) {
-			// This is a suppressed error (@), just return without terminating
-			return;
+	public static function handleErrors(int $errno, string $errstr, string $errfile, int $errline): bool {
+		// Errors silenced with @ (or otherwise outside the current error_reporting level) are ignored.
+		// In PHP 8, @ masks error_reporting() down to the fatal error types, so this check covers it.
+		if (!(error_reporting() & $errno)) {
+			return true;
 		}
-		exit(1);
+		fwrite(STDERR, self::errorTypeName($errno) . ": $errstr in $errfile on line $errline\n");
+		if ($errno & self::ERROR_MASK) {
+			exit(1);
+		}
+		return true;
+	}
+
+	/**
+	 * @param int $errno
+	 * @return string
+	 */
+	private static function errorTypeName(int $errno): string {
+		return match ($errno) {
+			E_WARNING, E_USER_WARNING => 'PHP Warning',
+			E_NOTICE, E_USER_NOTICE => 'PHP Notice',
+			E_DEPRECATED, E_USER_DEPRECATED => 'PHP Deprecated',
+			E_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR => 'PHP Error',
+			default => "PHP error $errno",
+		};
 	}
 }

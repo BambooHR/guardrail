@@ -59,8 +59,11 @@ Run `make test` before calling a change done. CI (`.github/workflows/ci.yaml`) r
 on PHP 8.3, the minimum supported version, so do not use syntax or functions newer than 8.3.
 
 Every PHP and PHPUnit warning, notice and deprecation fails the build. PHPUnit fails on them
-(`tests/phpunit.xml`), and `make index` / `make analyze` fail if PHP writes anything to stderr. Fix
-the cause; do not lower `error_reporting`, suppress with `@`, or add a baseline.
+(`tests/phpunit.xml`). `make index` / `make analyze` set `GUARDRAIL_STRICT_ERRORS=1`, which makes
+`CommandLineRunner` report every PHP error type on stderr instead of only warnings and errors, and the
+Makefile fails if anything reaches stderr. Without that variable (for example, users running the phar)
+Guardrail still reports only warnings and errors. Fix the cause; do not lower `error_reporting`,
+suppress with `@`, or add a baseline.
 
 ## Code layout
 
