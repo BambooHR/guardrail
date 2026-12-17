@@ -15,7 +15,7 @@ jobs:
         uses: shivammathur/setup-php@accd6127cb78bee3e8082180cb391013d204ef9f # 2.37.0
         with:
           php-version: '8.3'
-          extensions: pcntl, sockets
+          extensions: pcntl, sockets, :ast
 
       - name: Install dependencies
         run: composer install -o
